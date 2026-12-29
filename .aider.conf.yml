@@ -1,0 +1,6 @@
+model: openai/nvidia/nemotron-3-ultra-550b-a55b
+openai-api-base: https://integrate.api.nvidia.com/v1
+
+auto-commits: false
+auto-lint: true
+auto-test: false

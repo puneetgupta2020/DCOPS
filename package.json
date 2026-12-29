@@ -1,0 +1,23 @@
+{
+  "name": "datacenter-ops-management",
+  "version": "1.0.0",
+  "description": "Data Center Project & Operations Management System",
+  "scripts": {
+    "start": "node backend/src/server.js",
+    "server": "node backend/src/server.js",
+    "client": "npm run dev --prefix frontend",
+    "dev": "node start-all.js",
+    "build": "npm run build --prefix frontend"
+  },
+  "keywords": [
+    "datacenter",
+    "operations",
+    "project-management",
+    "network-upgrade",
+    "server-upgrade",
+    "firmware-upgrade",
+    "license-update"
+  ],
+  "author": "Puneet Gupta",
+  "license": "ISC"
+}
