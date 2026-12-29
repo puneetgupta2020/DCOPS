@@ -77,6 +77,10 @@ test('authenticated operational workflows and access control', async t => {
   })).status, 303);
   assert.equal((await admin.request('/maintenance', {
     title: 'Patch server', kind: 'Software Upgrade', device_id: '1', assignee_id: '1',
+    scheduled_at: '2026-02-30T12:00', status: 'Scheduled', details: 'Apply updates'
+  })).status, 400);
+  assert.equal((await admin.request('/maintenance', {
+    title: 'Patch server', kind: 'Software Upgrade', device_id: '1', assignee_id: '1',
     scheduled_at: '2026-12-30T12:00', status: 'Scheduled', details: 'Apply updates'
   })).status, 303);
   assert.equal((await admin.request('/observations', {

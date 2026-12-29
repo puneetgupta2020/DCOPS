@@ -117,6 +117,7 @@ const title = value => value.replace(/_id$/, '').replace(/_/g, ' ').replace(/\b\
 
 function newSession(res) {
   for (const [key, value] of sessions) if (value.expires <= Date.now()) sessions.delete(key);
+  if (sessions.size >= 10000) sessions.delete(sessions.keys().next().value);
   const id = token();
   const session = { csrf: token(), expires: Date.now() + 8 * 60 * 60 * 1000 };
   sessions.set(id, session);
@@ -211,9 +212,17 @@ function validFields(def, form, existing = {}) {
     const value = (form.get(name) || '').trim();
     if ((field.required && !value) || value.length > (field.long ? 2000 : 200)) throw new Error(`Invalid ${title(name)}.`);
     if (field.options && !field.options.includes(value)) throw new Error(`Invalid ${title(name)}.`);
-    if (field.type === 'datetime-local' && value &&
-        (!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(value) || Number.isNaN(Date.parse(value)))) {
-      throw new Error(`Invalid ${title(name)}.`);
+    if (field.type === 'datetime-local' && value) {
+      const match = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)$/.exec(value);
+      if (!match) throw new Error(`Invalid ${title(name)}.`);
+      const [, year, month, day, hour, minute] = match.map(Number);
+      const date = new Date(0);
+      date.setUTCFullYear(year, month - 1, day);
+      date.setUTCHours(hour, minute, 0, 0);
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 ||
+          date.getUTCDate() !== day || date.getUTCHours() !== hour || date.getUTCMinutes() !== minute) {
+        throw new Error(`Invalid ${title(name)}.`);
+      }
     }
     if (field.reference && value && String(existing[name] ?? '') !== value &&
         !optionsFor(field.reference).some(o => String(o.id) === value)) {
@@ -329,6 +338,8 @@ async function handle(req, res) {
         return redirect(res, '/');
       }
       const count = attempt && attempt.until > Date.now() ? attempt.count + 1 : 1;
+      for (const [key, value] of loginAttempts) if (value.until <= Date.now()) loginAttempts.delete(key);
+      if (!loginAttempts.has(ip) && loginAttempts.size >= 10000) loginAttempts.delete(loginAttempts.keys().next().value);
       loginAttempts.set(ip, { count, until: Date.now() + 15 * 60 * 1000 });
       return page(res, null, '<p class="notice">Invalid username or password.</p><p><a href="/">Try again</a></p>', 401);
     }
